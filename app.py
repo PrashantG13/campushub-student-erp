@@ -16,7 +16,10 @@ DB = {
 }
 
 def connect():
-    return mysql.connector.connect(**DB)
+    return mysql.connector.connect(
+        **DB,
+        ssl_disabled=False
+    )
 
 def fetch(sql, params=(), one=False):
     con = connect()
