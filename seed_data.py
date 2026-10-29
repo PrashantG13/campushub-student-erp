@@ -1,10 +1,18 @@
 import os
 import mysql.connector
 from werkzeug.security import generate_password_hash
+from dotenv import load_dotenv
 
-con = mysql.connector.connect(host=os.getenv("DB_HOST","localhost"), user=os.getenv("DB_USER","root"),
-    password=os.getenv("DB_PASSWORD",""), database=os.getenv("DB_NAME","campushub_erp"),
-    port=int(os.getenv("DB_PORT","3306")))
+load_dotenv()
+
+con = mysql.connector.connect(
+    host=os.getenv("DB_HOST", "localhost"),
+    user=os.getenv("DB_USER", "root"),
+    password=os.getenv("DB_PASSWORD", ""),
+    database=os.getenv("DB_NAME", "defaultdb"),
+    port=int(os.getenv("DB_PORT", "3306")),
+    ssl_disabled=False
+)
 cur = con.cursor()
 def add_user(name,email,password,role):
     cur.execute("SELECT id FROM users WHERE email=%s",(email,))
