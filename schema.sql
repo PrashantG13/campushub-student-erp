@@ -1,0 +1,55 @@
+CREATE DATABASE IF NOT EXISTS campushub_erp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE campushub_erp;
+
+CREATE TABLE IF NOT EXISTS users (
+ id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL,
+ email VARCHAR(190) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL,
+ role ENUM('admin','student') NOT NULL DEFAULT 'student',
+ is_active TINYINT(1) NOT NULL DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS students (
+ id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL UNIQUE,
+ full_name VARCHAR(120) NOT NULL, roll_no VARCHAR(40) NOT NULL UNIQUE,
+ class_name VARCHAR(100) NOT NULL, department VARCHAR(100) NOT NULL DEFAULT 'CSE',
+ phone VARCHAR(30), date_of_birth DATE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS courses (
+ id INT AUTO_INCREMENT PRIMARY KEY, course_code VARCHAR(20) NOT NULL UNIQUE,
+ course_name VARCHAR(150) NOT NULL, credits TINYINT NOT NULL DEFAULT 3
+);
+CREATE TABLE IF NOT EXISTS attendance (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, attendance_date DATE NOT NULL,
+ status ENUM('Present','Absent','Late') NOT NULL DEFAULT 'Absent', marked_by INT NULL,
+ UNIQUE KEY unique_student_day(student_id,attendance_date),
+ FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE,
+ FOREIGN KEY(marked_by) REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE TABLE IF NOT EXISTS timetable (
+ id INT AUTO_INCREMENT PRIMARY KEY, class_name VARCHAR(100) NOT NULL,
+ day_name ENUM('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday') NOT NULL,
+ start_time TIME NOT NULL, end_time TIME NOT NULL, room VARCHAR(40),
+ faculty_name VARCHAR(120), course_id INT NOT NULL,
+ FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS results (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, course_id INT NOT NULL,
+ semester VARCHAR(30) NOT NULL, internal_marks DECIMAL(5,2) NOT NULL DEFAULT 0,
+ external_marks DECIMAL(5,2) NOT NULL DEFAULT 0, max_marks DECIMAL(5,2) NOT NULL DEFAULT 100,
+ grade VARCHAR(5) NOT NULL DEFAULT '—',
+ FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE,
+ FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS fee_records (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, fee_type VARCHAR(100) NOT NULL,
+ amount DECIMAL(10,2) NOT NULL, due_date DATE NOT NULL,
+ status ENUM('Paid','Pending','Overdue') NOT NULL DEFAULT 'Pending',
+ payment_reference VARCHAR(100),
+ FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS notices (
+ id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(200) NOT NULL, body TEXT NOT NULL,
+ category VARCHAR(50) NOT NULL DEFAULT 'General', created_by INT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
+);
