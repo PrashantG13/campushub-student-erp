@@ -250,6 +250,7 @@ def new_student():
 
 @app.errorhandler(mysql.connector.Error)
 def db_error(error):
+    app.logger.exception("Database connection/query failed")
     return render_template("error.html"), 500
 
 if __name__ == "__main__":
